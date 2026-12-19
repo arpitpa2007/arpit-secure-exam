@@ -1,0 +1,16 @@
+services:
+  - type: web
+    name: arpit-secure-exam
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn app:app --bind 0.0.0.0:$PORT --workers 2
+    envVars:
+      - key: FLASK_SECRET_KEY
+        generateValue: true
+      - key: FLASK_COOKIE_SECURE
+        value: "1"
+      - key: DEFAULT_ADMIN_EMAIL
+        value: admin@examportal.edu
+      - key: DEFAULT_ADMIN_PASSWORD
+        sync: false

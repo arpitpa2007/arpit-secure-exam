@@ -1,0 +1,220 @@
+{% extends "base.html" %}
+{% block title %}ARPIT SECURE EXAM — Online Examination System{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero-section">
+  <div class="container position-relative">
+    <div class="row align-items-center g-5">
+      <div class="col-lg-7">
+        <div class="hero-badge">
+          <i class="bi bi-shield-check"></i> ARPIT SECURE EXAM &middot; Online Portal
+        </div>
+        <h1 class="hero-title mb-3">
+          Conduct <span>Secure</span> &amp; Reliable Online Examinations
+        </h1>
+        <p class="hero-subtitle mb-4">
+          A full-stack online examination system engineered with password hashing,
+          role-based access control, randomized MCQ delivery, server-validated
+          countdown timers, CSRF protection, and instant automated evaluation.
+        </p>
+
+        <div class="d-flex flex-wrap gap-3">
+          {% if current_user and current_user.role == 'student' %}
+            <a href="{{ url_for('student_dashboard') }}" class="btn btn-sky btn-lg px-4">
+              <i class="bi bi-play-circle me-2"></i>Start Examination
+            </a>
+          {% elif current_user and current_user.role == 'admin' %}
+            <a href="{{ url_for('admin_dashboard') }}" class="btn btn-sky btn-lg px-4">
+              <i class="bi bi-speedometer2 me-2"></i>Go to Admin Dashboard
+            </a>
+          {% else %}
+            <a href="{{ url_for('student_login') }}" class="btn btn-sky btn-lg px-4">
+              <i class="bi bi-play-circle me-2"></i>Start Examination
+            </a>
+            <a href="{{ url_for('student_register') }}" class="btn btn-outline-light btn-lg px-4">
+              <i class="bi bi-person-plus me-2"></i>Student Registration
+            </a>
+          {% endif %}
+          <a href="{{ url_for('admin_login') }}" class="btn btn-outline-info btn-lg px-4 text-white border-info">
+            <i class="bi bi-shield-lock me-2"></i>Admin Login
+          </a>
+        </div>
+      </div>
+
+      <div class="col-lg-5">
+        <div class="hero-panel">
+          <div class="d-flex align-items-center gap-3 mb-4">
+            <img src="{{ url_for('static', filename='images/logo.svg') }}" width="52" height="52" alt="ARPIT SECURE EXAM Shield">
+            <div>
+              <h5 class="mb-0 fw-bold text-white">Live Portal Snapshot</h5>
+              <small class="text-info">Real-time SQLite database metrics</small>
+            </div>
+          </div>
+
+          <div class="row g-3 mb-3">
+            <div class="col-4">
+              <div class="hero-stat-item">
+                <div class="hero-stat-value">{{ stats.exams }}</div>
+                <div class="small text-white-50">Active Exams</div>
+              </div>
+            </div>
+            <div class="col-4">
+              <div class="hero-stat-item">
+                <div class="hero-stat-value">{{ stats.questions }}</div>
+                <div class="small text-white-50">Questions</div>
+              </div>
+            </div>
+            <div class="col-4">
+              <div class="hero-stat-item">
+                <div class="hero-stat-value">{{ stats.students }}</div>
+                <div class="small text-white-50">Students</div>
+              </div>
+            </div>
+          </div>
+
+          <ul class="list-unstyled small mb-0 text-white-50">
+            <li class="mb-2"><i class="bi bi-check2-circle text-info me-2"></i>Server-enforced timer &amp; auto-submission</li>
+            <li class="mb-2"><i class="bi bi-check2-circle text-info me-2"></i>Randomized question sequence per student</li>
+            <li><i class="bi bi-check2-circle text-info me-2"></i>Zero answer exposure during active exams</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Features Section -->
+<section class="py-5">
+  <div class="container py-2">
+    <div class="text-center mb-5">
+      <span class="badge badge-soft-info px-3 py-2 rounded-pill fw-semibold mb-2">KEY CAPABILITIES</span>
+      <h2 class="fw-bold" style="color: var(--navy-900);">Built for Security, Clarity &amp; Speed</h2>
+      <p class="text-muted mx-auto" style="max-width: 620px;">
+        Every workflow from exam creation to final mark sheet generation runs through validated backend logic and a relational SQLite database.
+      </p>
+    </div>
+
+    <div class="row g-4">
+      <div class="col-md-6 col-lg-4">
+        <div class="card-clean card-hover p-4 h-100">
+          <div class="feature-icon"><i class="bi bi-shield-lock"></i></div>
+          <h5 class="fw-bold mb-2">Strong Authentication</h5>
+          <p class="text-muted small mb-0">
+            Werkzeug password hashing, HTTP-only session cookies, CSRF tokens on all state-changing forms, and strict Admin/Student RBAC.
+          </p>
+        </div>
+      </div>
+
+      <div class="col-md-6 col-lg-4">
+        <div class="card-clean card-hover p-4 h-100">
+          <div class="feature-icon"><i class="bi bi-stopwatch"></i></div>
+          <h5 class="fw-bold mb-2">Server-Validated Timer</h5>
+          <p class="text-muted small mb-0">
+            Countdown timer syncs with UTC server deadlines. Reloading the browser cannot reset time, and expired exams auto-submit securely.
+          </p>
+        </div>
+      </div>
+
+      <div class="col-md-6 col-lg-4">
+        <div class="card-clean card-hover p-4 h-100">
+          <div class="feature-icon"><i class="bi bi-shuffle"></i></div>
+          <h5 class="fw-bold mb-2">Randomized Question Order</h5>
+          <p class="text-muted small mb-0">
+            Each attempt generates and stores a shuffled sequence of MCQ questions while hiding correct answers until after evaluation.
+          </p>
+        </div>
+      </div>
+
+      <div class="col-md-6 col-lg-4">
+        <div class="card-clean card-hover p-4 h-100">
+          <div class="feature-icon"><i class="bi bi-grid-3x3-gap"></i></div>
+          <h5 class="fw-bold mb-2">Interactive Exam Interface</h5>
+          <p class="text-muted small mb-0">
+            Color-coded question navigation palette, Mark for Review flags, instant answer persistence, and Next/Previous controls.
+          </p>
+        </div>
+      </div>
+
+      <div class="col-md-6 col-lg-4">
+        <div class="card-clean card-hover p-4 h-100">
+          <div class="feature-icon"><i class="bi bi-database-check"></i></div>
+          <h5 class="fw-bold mb-2">SQL Injection Protection</h5>
+          <p class="text-muted small mb-0">
+            Every database query uses parameterized SQLite placeholders (`?`) with enforced foreign keys and relational constraints.
+          </p>
+        </div>
+      </div>
+
+      <div class="col-md-6 col-lg-4">
+        <div class="card-clean card-hover p-4 h-100">
+          <div class="feature-icon"><i class="bi bi-bar-chart-line"></i></div>
+          <h5 class="fw-bold mb-2">Instant Result Analytics</h5>
+          <p class="text-muted small mb-0">
+            Server-side grading computes correct, incorrect, unanswered counts, total marks, percentage, and pass/fail status immediately.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- About Section -->
+<section class="py-5 bg-white border-top border-bottom">
+  <div class="container py-2">
+    <div class="row align-items-center g-5">
+      <div class="col-lg-6">
+        <span class="badge badge-soft-navy px-3 py-2 rounded-pill fw-semibold mb-2">ABOUT THE SYSTEM</span>
+        <h2 class="fw-bold mb-3" style="color: var(--navy-900);">Eliminating Paperwork &amp; Malpractice in Campus Assessments</h2>
+        <p class="text-muted">
+          <strong>ARPIT SECURE EXAM</strong> modernizes traditional classroom MCQ testing into an organized web portal. Administrators can publish exams, manage question banks, monitor student enrollments, and inspect results from a unified dashboard.
+        </p>
+        <p class="text-muted mb-4">
+          Students register securely, read clear exam instructions, attempt timed tests from any responsive device, and review their personal score history without ever gaining access to other students' records or admin routes.
+        </p>
+        <div class="d-flex flex-wrap gap-3">
+          <a href="{{ url_for('student_register') }}" class="btn btn-navy px-4">
+            <i class="bi bi-arrow-right-circle me-2"></i>Create Student Account
+          </a>
+          <a href="{{ url_for('admin_login') }}" class="btn btn-outline-navy px-4">
+            <i class="bi bi-lock me-2"></i>Administrator Access
+          </a>
+        </div>
+      </div>
+
+      <div class="col-lg-6">
+        <div class="row g-3">
+          <div class="col-6">
+            <div class="card-clean p-4 text-center h-100">
+              <i class="bi bi-1-circle-fill fs-2 mb-2" style="color: var(--sky-600);"></i>
+              <h6 class="fw-bold mb-1">Admin Creates Exam</h6>
+              <p class="small text-muted mb-0">Sets title, duration, marks, pass criteria &amp; MCQs.</p>
+            </div>
+          </div>
+          <div class="col-6">
+            <div class="card-clean p-4 text-center h-100">
+              <i class="bi bi-2-circle-fill fs-2 mb-2" style="color: var(--sky-600);"></i>
+              <h6 class="fw-bold mb-1">Student Logs In</h6>
+              <p class="small text-muted mb-0">Views available exams &amp; accepts instructions.</p>
+            </div>
+          </div>
+          <div class="col-6">
+            <div class="card-clean p-4 text-center h-100">
+              <i class="bi bi-3-circle-fill fs-2 mb-2" style="color: var(--sky-600);"></i>
+              <h6 class="fw-bold mb-1">Timed Attempt</h6>
+              <p class="small text-muted mb-0">Auto-saved answers &amp; server-checked timer.</p>
+            </div>
+          </div>
+          <div class="col-6">
+            <div class="card-clean p-4 text-center h-100">
+              <i class="bi bi-4-circle-fill fs-2 mb-2" style="color: var(--sky-600);"></i>
+              <h6 class="fw-bold mb-1">Instant Result</h6>
+              <p class="small text-muted mb-0">Automated grading with detailed breakdown.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

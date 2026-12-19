@@ -1,0 +1,59 @@
+{% extends "admin_layout.html" %}
+{% block title %}Student Management — ARPIT SECURE EXAM{% endblock %}
+
+{% block admin_content %}
+<div class="mb-4">
+  <h3 class="fw-bold mb-1" style="color: var(--navy-900);">Registered Students</h3>
+  <p class="text-muted mb-0">View all student accounts, examination attempts, and average scores.</p>
+</div>
+
+<div class="card-clean overflow-hidden">
+  <div class="table-responsive">
+    <table class="table table-clean align-middle">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Student Name</th>
+          <th>Email Address</th>
+          <th>Joined On</th>
+          <th>Total Attempts</th>
+          <th>Completed</th>
+          <th>Average Score</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for s in students %}
+          <tr>
+            <td class="text-muted fw-semibold">{{ loop.index }}</td>
+            <td>
+              <div class="fw-bold" style="color: var(--navy-900);">
+                <i class="bi bi-person-circle text-info me-2"></i>{{ s.name }}
+              </div>
+            </td>
+            <td>{{ s.email }}</td>
+            <td class="small text-muted">{{ s.created_at | format_dt }}</td>
+            <td><span class="badge badge-soft-navy">{{ s.total_attempts }}</span></td>
+            <td><span class="badge badge-soft-success">{{ s.completed_attempts or 0 }}</span></td>
+            <td>
+              {% if s.completed_attempts and s.completed_attempts > 0 %}
+                <span class="fw-bold {% if s.avg_percentage >= 40 %}text-success{% else %}text-danger{% endif %}">
+                  {{ s.avg_percentage }}%
+                </span>
+              {% else %}
+                <span class="text-muted small">No completed exams</span>
+              {% endif %}
+            </td>
+          </tr>
+        {% else %}
+          <tr>
+            <td colspan="7" class="text-center py-5 text-muted">
+              <i class="bi bi-people fs-1 d-block mb-2 opacity-50"></i>
+              No students have registered yet.
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

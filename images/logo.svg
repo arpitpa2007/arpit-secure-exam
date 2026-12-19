@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="ARPIT SECURE EXAM Logo">
+  <defs>
+    <linearGradient id="shieldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0f2d5e"/>
+      <stop offset="100%" stop-color="#1e4b8f"/>
+    </linearGradient>
+    <linearGradient id="accentGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#38bdf8"/>
+      <stop offset="100%" stop-color="#0ea5e9"/>
+    </linearGradient>
+  </defs>
+  <path d="M32 4L8 14v16c0 16.5 10.2 28.4 24 32 13.8-3.6 24-15.5 24-32V14L32 4z" fill="url(#shieldGrad)" stroke="#38bdf8" stroke-width="2.5"/>
+  <path d="M32 12L15 19v11c0 11.8 7.1 20.4 17 23.3 9.9-2.9 17-11.5 17-23.3V19L32 12z" fill="rgba(56,189,248,0.12)"/>
+  <path d="M22 32.5l6.8 6.8L43 25" fill="none" stroke="url(#accentGrad)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

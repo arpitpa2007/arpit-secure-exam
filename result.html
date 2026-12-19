@@ -1,0 +1,141 @@
+{% extends "base.html" %}
+{% block title %}Examination Result — {{ breakdown.attempt.exam_title }}{% endblock %}
+{% block meta_robots %}noindex, nofollow{% endblock %}
+
+{% block content %}
+{% set a = breakdown.attempt %}
+<div class="container py-4 py-md-5">
+  <div class="row justify-content-center">
+    <div class="col-lg-9">
+      <!-- Top Result Summary Card -->
+      <div class="card-clean overflow-hidden mb-4">
+        <div class="p-4 text-white d-flex flex-wrap justify-content-between align-items-center gap-3"
+             style="background: linear-gradient(125deg, var(--navy-950), var(--navy-800));">
+          <div>
+            <span class="badge rounded-pill mb-2 px-3 py-1" style="background: rgba(56,189,248,0.2); color: #bae6fd;">
+              Official Score Report
+            </span>
+            <h3 class="fw-bold mb-1">{{ a.exam_title }}</h3>
+            <p class="small mb-0 text-white-50">
+              Candidate: <strong class="text-white">{{ a.student_name }}</strong> ({{ a.student_email }})
+            </p>
+          </div>
+          <div class="text-md-end">
+            {% if breakdown.passed %}
+              <span class="badge bg-success fs-6 px-4 py-2 rounded-pill"><i class="bi bi-trophy-fill me-1"></i>PASSED</span>
+            {% else %}
+              <span class="badge bg-danger fs-6 px-4 py-2 rounded-pill"><i class="bi bi-x-circle-fill me-1"></i>FAILED</span>
+            {% endif %}
+            {% if a.status == 'expired' %}
+              <div class="small text-warning mt-2"><i class="bi bi-alarm me-1"></i>Auto-submitted on time expiry</div>
+            {% endif %}
+          </div>
+        </div>
+
+        <div class="p-4 p-md-5">
+          <div class="row align-items-center g-4 mb-4">
+            <div class="col-md-4 text-center">
+              <div class="score-circle {{ 'pass' if breakdown.passed else 'fail' }}">
+                <div class="score-pct">{{ breakdown.percentage }}%</div>
+                <small class="fw-semibold text-muted mt-1">{{ breakdown.obtained_marks }} / {{ breakdown.total_marks }} Marks</small>
+              </div>
+            </div>
+
+            <div class="col-md-8">
+              <h5 class="fw-bold mb-3" style="color: var(--navy-900);">Performance Breakdown</h5>
+              <div class="mb-3">
+                <div class="d-flex justify-content-between small fw-semibold mb-1">
+                  <span>Score Progress (Pass Threshold: {{ breakdown.pass_percentage | int }}%)</span>
+                  <span>{{ breakdown.percentage }}%</span>
+                </div>
+                <div class="progress" style="height: 12px; border-radius: 999px;">
+                  <div class="progress-bar {{ 'bg-success' if breakdown.passed else 'bg-danger' }}"
+                       role="progressbar"
+                       style="width: {{ breakdown.percentage }}%;"
+                       aria-valuenow="{{ breakdown.percentage }}"
+                       aria-valuemin="0"
+                       aria-valuemax="100"></div>
+                </div>
+              </div>
+
+              <div class="row g-2 small text-muted">
+                <div class="col-sm-6"><i class="bi bi-calendar-event me-2 text-primary"></i>Started: <strong>{{ a.start_time | format_dt }}</strong></div>
+                <div class="col-sm-6"><i class="bi bi-calendar-check me-2 text-primary"></i>Submitted: <strong>{{ a.end_time | format_dt }}</strong></div>
+                <div class="col-sm-6"><i class="bi bi-clock me-2 text-primary"></i>Duration: <strong>{{ a.duration }} Minutes</strong></div>
+                <div class="col-sm-6"><i class="bi bi-shield-check me-2 text-success"></i>Status: <strong class="text-capitalize">{{ a.status }}</strong></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Detailed Count Grid -->
+          <div class="row g-3 text-center">
+            <div class="col-6 col-md-3">
+              <div class="p-3 rounded border bg-light h-100">
+                <div class="fs-3 fw-bold" style="color: var(--navy-900);">{{ breakdown.total_questions }}</div>
+                <small class="text-muted fw-semibold">Total Questions</small>
+              </div>
+            </div>
+            <div class="col-6 col-md-3">
+              <div class="p-3 rounded border bg-primary bg-opacity-10 h-100">
+                <div class="fs-3 fw-bold text-primary">{{ breakdown.attempted }}</div>
+                <small class="text-muted fw-semibold">Attempted</small>
+              </div>
+            </div>
+            <div class="col-6 col-md-3">
+              <div class="p-3 rounded border bg-success bg-opacity-10 h-100">
+                <div class="fs-3 fw-bold text-success">{{ breakdown.correct }}</div>
+                <small class="text-muted fw-semibold">Correct Answers</small>
+              </div>
+            </div>
+            <div class="col-6 col-md-3">
+              <div class="p-3 rounded border bg-danger bg-opacity-10 h-100">
+                <div class="fs-3 fw-bold text-danger">{{ breakdown.incorrect }}</div>
+                <small class="text-muted fw-semibold">Incorrect Answers</small>
+              </div>
+            </div>
+            <div class="col-6 col-md-4">
+              <div class="p-3 rounded border bg-warning bg-opacity-10 h-100">
+                <div class="fs-3 fw-bold text-warning">{{ breakdown.unanswered }}</div>
+                <small class="text-muted fw-semibold">Unanswered</small>
+              </div>
+            </div>
+            <div class="col-6 col-md-4">
+              <div class="p-3 rounded border bg-light h-100">
+                <div class="fs-3 fw-bold" style="color: var(--navy-900);">{{ breakdown.total_marks }}</div>
+                <small class="text-muted fw-semibold">Total Marks</small>
+              </div>
+            </div>
+            <div class="col-12 col-md-4">
+              <div class="p-3 rounded border h-100" style="background: var(--sky-50);">
+                <div class="fs-3 fw-bold" style="color: var(--sky-600);">{{ breakdown.obtained_marks }}</div>
+                <small class="text-muted fw-semibold">Obtained Marks</small>
+              </div>
+            </div>
+          </div>
+
+          <hr class="my-4">
+          <div class="d-flex flex-wrap justify-content-between gap-2 d-print-none">
+            {% if current_user.role == 'admin' %}
+              <a href="{{ url_for('admin_results') }}" class="btn btn-outline-navy px-4">
+                <i class="bi bi-arrow-left me-1"></i>Back to All Results
+              </a>
+            {% else %}
+              <div class="d-flex flex-wrap gap-2">
+                <a href="{{ url_for('student_dashboard') }}" class="btn btn-navy px-4">
+                  <i class="bi bi-grid me-1"></i>Student Dashboard
+                </a>
+                <a href="{{ url_for('result_history') }}" class="btn btn-outline-navy px-4">
+                  <i class="bi bi-clock-history me-1"></i>Result History
+                </a>
+              </div>
+            {% endif %}
+            <button type="button" class="btn btn-sky px-4" onclick="window.print()">
+              <i class="bi bi-printer me-1"></i>Print Result
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

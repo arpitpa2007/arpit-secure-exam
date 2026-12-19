@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+{% block title %}My Examination History — ARPIT SECURE EXAM{% endblock %}
+{% block meta_robots %}noindex, nofollow{% endblock %}
+
+{% block content %}
+<div class="container py-4 py-md-5">
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+    <div>
+      <h3 class="fw-bold mb-1" style="color: var(--navy-900);">My Examination History</h3>
+      <p class="text-muted mb-0">View all your past and ongoing examination attempts securely.</p>
+    </div>
+    <a href="{{ url_for('student_dashboard') }}" class="btn btn-outline-navy">
+      <i class="bi bi-arrow-left me-1"></i>Back to Dashboard
+    </a>
+  </div>
+
+  <div class="card-clean overflow-hidden">
+    <div class="table-responsive">
+      <table class="table table-clean align-middle">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Examination Title</th>
+            <th>Questions</th>
+            <th>Score</th>
+            <th>Percentage</th>
+            <th>Status</th>
+            <th>Result</th>
+            <th>Attempted On</th>
+            <th class="text-end">Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for h in history %}
+            <tr>
+              <td class="text-muted fw-semibold">{{ loop.index }}</td>
+              <td>
+                <div class="fw-bold" style="color: var(--navy-900);">{{ h.exam_title }}</div>
+                <small class="text-muted">{{ h.duration }} min</small>
+              </td>
+              <td>{{ h.total_questions }}</td>
+              <td class="fw-bold">
+                {% if h.status == 'in_progress' %}
+                  —
+                {% else %}
+                  {{ h.score | int if h.score == h.score | int else h.score }} / {{ h.max_marks }}
+                {% endif %}
+              </td>
+              <td>{% if h.status == 'in_progress' %}—{% else %}{{ h.percentage }}%{% endif %}</td>
+              <td>
+                {% if h.status == 'submitted' %}
+                  <span class="badge badge-soft-success">Submitted</span>
+                {% elif h.status == 'expired' %}
+                  <span class="badge badge-soft-warning">Auto-Submitted</span>
+                {% else %}
+                  <span class="badge badge-soft-info">In Progress</span>
+                {% endif %}
+              </td>
+              <td>
+                {% if h.status == 'in_progress' %}
+                  <span class="badge badge-soft-navy">Pending</span>
+                {% elif h.passed %}
+                  <span class="badge badge-soft-success">PASS</span>
+                {% else %}
+                  <span class="badge badge-soft-danger">FAIL</span>
+                {% endif %}
+              </td>
+              <td class="small text-muted">{{ h.start_time | format_dt }}</td>
+              <td class="text-end">
+                {% if h.status == 'in_progress' %}
+                  <a href="{{ url_for('take_exam', attempt_id=h.id) }}" class="btn btn-sm btn-warning text-dark fw-semibold">
+                    Resume
+                  </a>
+                {% else %}
+                  <a href="{{ url_for('view_result', attempt_id=h.id) }}" class="btn btn-sm btn-outline-navy">
+                    View Result
+                  </a>
+                {% endif %}
+              </td>
+            </tr>
+          {% else %}
+            <tr>
+              <td colspan="9" class="text-center py-5 text-muted">
+                <i class="bi bi-clock-history fs-1 d-block mb-2 opacity-50"></i>
+                You have not attempted any examinations yet.
+                <div class="mt-3">
+                  <a href="{{ url_for('student_dashboard') }}" class="btn btn-sky btn-sm px-4">Explore Available Exams</a>
+                </div>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

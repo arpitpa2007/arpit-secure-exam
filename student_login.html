@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}Student Login — ARPIT SECURE EXAM{% endblock %}
+
+{% block content %}
+<div class="auth-wrapper">
+  <div class="container">
+    <div class="row justify-content-center">
+      <div class="col-md-7 col-lg-5">
+        <div class="auth-card">
+          <div class="auth-header-navy">
+            <img src="{{ url_for('static', filename='images/logo.svg') }}" width="52" height="52" class="mb-2" alt="ARPIT SECURE EXAM Logo">
+            <h4 class="fw-bold mb-1">Student Login</h4>
+            <p class="small mb-0 text-white-50">Sign in to view exams and track your results</p>
+          </div>
+          <div class="p-4 p-md-5">
+            <form method="POST" action="{{ url_for('student_login') }}">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+              <div class="mb-3">
+                <label for="email" class="form-label">Email Address</label>
+                <div class="input-group">
+                  <span class="input-group-text bg-light"><i class="bi bi-envelope"></i></span>
+                  <input type="email" class="form-control" id="email" name="email"
+                         value="{{ email }}" placeholder="student@college.edu" required>
+                </div>
+              </div>
+
+              <div class="mb-4">
+                <label for="password" class="form-label">Password</label>
+                <div class="input-group">
+                  <span class="input-group-text bg-light"><i class="bi bi-key"></i></span>
+                  <input type="password" class="form-control" id="password" name="password"
+                         placeholder="Enter your password" required>
+                  <button class="btn btn-outline-secondary" type="button" data-toggle-password="password" aria-label="Toggle password visibility">
+                    <i class="bi bi-eye"></i>
+                  </button>
+                </div>
+              </div>
+
+              <button type="submit" class="btn btn-sky w-100 py-2">
+                <i class="bi bi-box-arrow-in-right me-2"></i>Login to Student Portal
+              </button>
+            </form>
+
+            <hr class="my-4">
+            <div class="d-flex justify-content-between small text-muted">
+              <span>New student? <a href="{{ url_for('student_register') }}" class="fw-semibold text-decoration-none">Register</a></span>
+              <a href="{{ url_for('admin_login') }}" class="text-decoration-none"><i class="bi bi-shield-lock me-1"></i>Admin Login</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

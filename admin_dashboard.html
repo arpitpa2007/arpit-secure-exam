@@ -1,0 +1,158 @@
+{% extends "admin_layout.html" %}
+{% block title %}Admin Dashboard — ARPIT SECURE EXAM{% endblock %}
+
+{% block admin_content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+  <div>
+    <h3 class="fw-bold mb-1" style="color: var(--navy-900);">Admin Dashboard</h3>
+    <p class="text-muted mb-0">Overview of students, examinations, questions, and recent attempts.</p>
+  </div>
+  <a href="{{ url_for('add_exam') }}" class="btn btn-sky px-4">
+    <i class="bi bi-plus-lg me-1"></i>Create Examination
+  </a>
+</div>
+
+<!-- Stats Row -->
+<div class="row g-3 mb-4">
+  <div class="col-sm-6 col-xl-3">
+    <div class="stat-card">
+      <div>
+        <div class="stat-label">Registered Students</div>
+        <div class="stat-value">{{ stats.total_students }}</div>
+      </div>
+      <div class="stat-icon badge-soft-info"><i class="bi bi-people-fill"></i></div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-xl-3">
+    <div class="stat-card">
+      <div>
+        <div class="stat-label">Total Examinations</div>
+        <div class="stat-value">{{ stats.total_exams }}</div>
+      </div>
+      <div class="stat-icon badge-soft-navy"><i class="bi bi-journal-bookmark-fill"></i></div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-xl-3">
+    <div class="stat-card">
+      <div>
+        <div class="stat-label">Total Questions</div>
+        <div class="stat-value">{{ stats.total_questions }}</div>
+      </div>
+      <div class="stat-icon badge-soft-purple"><i class="bi bi-patch-question-fill"></i></div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-xl-3">
+    <div class="stat-card">
+      <div>
+        <div class="stat-label">Exam Attempts</div>
+        <div class="stat-value">{{ stats.total_attempts }}</div>
+      </div>
+      <div class="stat-icon badge-soft-success"><i class="bi bi-clipboard-check-fill"></i></div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-4">
+  <!-- Recent Examinations -->
+  <div class="col-lg-6">
+    <div class="card-clean overflow-hidden h-100">
+      <div class="d-flex justify-content-between align-items-center p-3 px-4 border-bottom bg-white">
+        <h6 class="fw-bold mb-0" style="color: var(--navy-900);">
+          <i class="bi bi-journal-text me-2 text-primary"></i>Recent Examinations
+        </h6>
+        <a href="{{ url_for('manage_exams') }}" class="small fw-semibold text-decoration-none">View All</a>
+      </div>
+      <div class="table-responsive">
+        <table class="table table-clean align-middle">
+          <thead>
+            <tr>
+              <th>Examination</th>
+              <th>Questions</th>
+              <th>Status</th>
+              <th class="text-end">Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for exam in recent_exams %}
+              <tr>
+                <td>
+                  <div class="fw-semibold">{{ exam.title }}</div>
+                  <small class="text-muted">{{ exam.duration }} min &middot; {{ exam.total_marks }} marks</small>
+                </td>
+                <td><span class="badge badge-soft-navy">{{ exam.question_count }} Qs</span></td>
+                <td>
+                  {% if exam.status == 'active' %}
+                    <span class="badge badge-soft-success">Active</span>
+                  {% else %}
+                    <span class="badge badge-soft-warning">Inactive</span>
+                  {% endif %}
+                </td>
+                <td class="text-end">
+                  <a href="{{ url_for('manage_questions', exam_id=exam.id) }}" class="btn btn-sm btn-outline-navy">
+                    Questions
+                  </a>
+                </td>
+              </tr>
+            {% else %}
+              <tr><td colspan="4" class="text-center text-muted py-4">No examinations created yet.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Recent Student Results -->
+  <div class="col-lg-6">
+    <div class="card-clean overflow-hidden h-100">
+      <div class="d-flex justify-content-between align-items-center p-3 px-4 border-bottom bg-white">
+        <h6 class="fw-bold mb-0" style="color: var(--navy-900);">
+          <i class="bi bi-trophy me-2 text-primary"></i>Recent Student Attempts
+        </h6>
+        <a href="{{ url_for('admin_results') }}" class="small fw-semibold text-decoration-none">All Results</a>
+      </div>
+      <div class="table-responsive">
+        <table class="table table-clean align-middle">
+          <thead>
+            <tr>
+              <th>Student</th>
+              <th>Exam</th>
+              <th>Score</th>
+              <th class="text-end">Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for res in recent_results %}
+              <tr>
+                <td>
+                  <div class="fw-semibold">{{ res.student_name }}</div>
+                  <small class="text-muted">{{ res.student_email }}</small>
+                </td>
+                <td class="small">{{ res.exam_title }}</td>
+                <td class="fw-bold">
+                  {% if res.status == 'in_progress' %}
+                    —
+                  {% else %}
+                    {{ res.score | int if res.score == res.score | int else res.score }} / {{ res.max_marks }}
+                  {% endif %}
+                </td>
+                <td class="text-end">
+                  {% if res.status == 'submitted' %}
+                    <a href="{{ url_for('view_result', attempt_id=res.id) }}" class="badge badge-soft-success text-decoration-none">Submitted</a>
+                  {% elif res.status == 'expired' %}
+                    <a href="{{ url_for('view_result', attempt_id=res.id) }}" class="badge badge-soft-warning text-decoration-none">Auto-Submitted</a>
+                  {% else %}
+                    <span class="badge badge-soft-info">In Progress</span>
+                  {% endif %}
+                </td>
+              </tr>
+            {% else %}
+              <tr><td colspan="4" class="text-center text-muted py-4">No student exam attempts yet.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

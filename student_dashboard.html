@@ -1,0 +1,172 @@
+{% extends "base.html" %}
+{% block title %}Student Dashboard — ARPIT SECURE EXAM{% endblock %}
+{% block meta_robots %}noindex, nofollow{% endblock %}
+
+{% block content %}
+<div class="container py-4 py-md-5">
+  <!-- Welcome Banner -->
+  <div class="card-clean p-4 p-md-5 mb-4 text-white border-0"
+       style="background: linear-gradient(125deg, var(--navy-950) 0%, var(--navy-800) 70%, #0369a1 100%);">
+    <div class="row align-items-center g-3">
+      <div class="col-lg-8">
+        <span class="badge rounded-pill mb-2 px-3 py-2" style="background: rgba(56,189,248,0.2); color: #bae6fd;">
+          <i class="bi bi-mortarboard me-1"></i>Student Portal
+        </span>
+        <h2 class="fw-bold mb-1">Welcome, {{ current_user.name }}!</h2>
+        <p class="mb-0 text-white-50">
+          Select an active examination below to begin, resume an ongoing attempt, or review your previous results.
+        </p>
+      </div>
+      <div class="col-lg-4 text-lg-end">
+        <a href="{{ url_for('result_history') }}" class="btn btn-light fw-semibold px-4">
+          <i class="bi bi-clock-history me-2 text-primary"></i>Examination History
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Summary Stats -->
+  <div class="row g-3 mb-5">
+    <div class="col-md-4">
+      <div class="stat-card">
+        <div>
+          <div class="stat-label">Available Exams</div>
+          <div class="stat-value">{{ stats.available_exams }}</div>
+        </div>
+        <div class="stat-icon badge-soft-info"><i class="bi bi-journal-check"></i></div>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="stat-card">
+        <div>
+          <div class="stat-label">Completed Exams</div>
+          <div class="stat-value">{{ stats.completed_exams }}</div>
+        </div>
+        <div class="stat-icon badge-soft-success"><i class="bi bi-patch-check-fill"></i></div>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="stat-card">
+        <div>
+          <div class="stat-label">Average Score</div>
+          <div class="stat-value">{{ stats.avg_percentage }}%</div>
+        </div>
+        <div class="stat-icon badge-soft-purple"><i class="bi bi-graph-up-arrow"></i></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Available Examinations -->
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h4 class="fw-bold mb-0" style="color: var(--navy-900);">
+      <i class="bi bi-collection me-2 text-primary"></i>Available Examinations
+    </h4>
+  </div>
+
+  <div class="row g-4 mb-5">
+    {% for exam in exams %}
+      <div class="col-md-6 col-lg-4">
+        <div class="card-clean card-hover p-4 h-100 d-flex flex-column">
+          <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+            <span class="badge badge-soft-info">
+              <i class="bi bi-clock me-1"></i>{{ exam.duration }} Min
+            </span>
+            {% if exam.attempt_status == 'submitted' %}
+              <span class="badge badge-soft-success"><i class="bi bi-check2-circle me-1"></i>Completed</span>
+            {% elif exam.attempt_status == 'expired' %}
+              <span class="badge badge-soft-warning"><i class="bi bi-alarm me-1"></i>Auto-Submitted</span>
+            {% elif exam.attempt_status == 'in_progress' %}
+              <span class="badge badge-soft-purple"><i class="bi bi-hourglass-split me-1"></i>In Progress</span>
+            {% else %}
+              <span class="badge badge-soft-navy">Not Started</span>
+            {% endif %}
+          </div>
+
+          <h5 class="fw-bold mb-2" style="color: var(--navy-900);">{{ exam.title }}</h5>
+          <p class="text-muted small flex-grow-1 mb-3">{{ exam.description }}</p>
+
+          <div class="d-flex justify-content-between text-muted small border-top pt-3 mb-3">
+            <span><i class="bi bi-list-ol me-1 text-primary"></i><strong>{{ exam.question_count }}</strong> Questions</span>
+            <span><i class="bi bi-award me-1 text-primary"></i><strong>{{ exam.effective_marks }}</strong> Marks</span>
+            <span><i class="bi bi-check-lg me-1 text-primary"></i>Pass: <strong>{{ exam.pass_percentage | int }}%</strong></span>
+          </div>
+
+          {% if exam.attempt_status in ('submitted', 'expired') %}
+            <a href="{{ url_for('view_result', attempt_id=exam.attempt_id) }}" class="btn btn-outline-navy w-100">
+              <i class="bi bi-bar-chart-line me-1"></i>View Result
+            </a>
+          {% elif exam.attempt_status == 'in_progress' %}
+            <a href="{{ url_for('take_exam', attempt_id=exam.attempt_id) }}" class="btn btn-warning text-dark fw-semibold w-100">
+              <i class="bi bi-play-fill me-1"></i>Resume Examination
+            </a>
+          {% elif exam.question_count == 0 %}
+            <button class="btn btn-secondary w-100" disabled>No Questions Added Yet</button>
+          {% else %}
+            <a href="{{ url_for('exam_instructions', exam_id=exam.id) }}" class="btn btn-sky w-100">
+              <i class="bi bi-play-circle me-1"></i>Start Examination
+            </a>
+          {% endif %}
+        </div>
+      </div>
+    {% else %}
+      <div class="col-12">
+        <div class="card-clean p-5 text-center text-muted">
+          <i class="bi bi-journal-x fs-1 d-block mb-2 opacity-50"></i>
+          No active examinations are available right now. Please check back later.
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+
+  <!-- Recent Results -->
+  <div class="card-clean overflow-hidden">
+    <div class="d-flex justify-content-between align-items-center p-3 px-4 border-bottom bg-white">
+      <h5 class="fw-bold mb-0" style="color: var(--navy-900);">
+        <i class="bi bi-trophy me-2 text-primary"></i>Recent Results
+      </h5>
+      <a href="{{ url_for('result_history') }}" class="small fw-semibold text-decoration-none">View Full History</a>
+    </div>
+    <div class="table-responsive">
+      <table class="table table-clean align-middle">
+        <thead>
+          <tr>
+            <th>Examination</th>
+            <th>Marks Obtained</th>
+            <th>Percentage</th>
+            <th>Result</th>
+            <th>Submitted On</th>
+            <th class="text-end">Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for r in recent_results %}
+            {% set pct = ((r.score / r.max_marks) * 100) | round(1) if r.max_marks > 0 else 0 %}
+            <tr>
+              <td class="fw-semibold">{{ r.exam_title }}</td>
+              <td class="fw-bold">{{ r.score | int if r.score == r.score | int else r.score }} / {{ r.max_marks }}</td>
+              <td>{{ pct }}%</td>
+              <td>
+                {% if pct >= r.pass_percentage %}
+                  <span class="badge badge-soft-success">PASS</span>
+                {% else %}
+                  <span class="badge badge-soft-danger">FAIL</span>
+                {% endif %}
+              </td>
+              <td class="small text-muted">{{ r.end_time | format_dt }}</td>
+              <td class="text-end">
+                <a href="{{ url_for('view_result', attempt_id=r.id) }}" class="btn btn-sm btn-outline-navy">View Details</a>
+              </td>
+            </tr>
+          {% else %}
+            <tr>
+              <td colspan="6" class="text-center py-4 text-muted">
+                You have not completed any examinations yet.
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}
