@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block title %}Admin Login — ARPIT SECURE EXAM{% endblock %}
+
+{% block content %}
+<div class="auth-wrapper">
+  <div class="container">
+    <div class="row justify-content-center">
+      <div class="col-md-7 col-lg-5">
+        <div class="auth-card">
+          <div class="auth-header-admin">
+            <div class="d-inline-flex align-items-center justify-content-center rounded-circle mb-2"
+                 style="width: 56px; height: 56px; background: rgba(56,189,248,0.18); border: 1.5px solid rgba(56,189,248,0.4);">
+              <i class="bi bi-shield-lock-fill fs-3 text-info"></i>
+            </div>
+            <h4 class="fw-bold mb-1">Administrator Portal</h4>
+            <p class="small mb-0 text-white-50">Authorized examination personnel only</p>
+          </div>
+          <div class="p-4 p-md-5">
+            <form method="POST" action="{{ url_for('admin_login') }}">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+              <div class="mb-3">
+                <label for="email" class="form-label">Admin Email</label>
+                <div class="input-group">
+                  <span class="input-group-text bg-light"><i class="bi bi-person-badge"></i></span>
+                  <input type="email" class="form-control" id="email" name="email"
+                         value="{{ email }}" placeholder="admin@examportal.edu" required>
+                </div>
+              </div>
+
+              <div class="mb-4">
+                <label for="password" class="form-label">Password</label>
+                <div class="input-group">
+                  <span class="input-group-text bg-light"><i class="bi bi-shield-key"></i></span>
+                  <input type="password" class="form-control" id="password" name="password"
+                         placeholder="Enter admin password" required>
+                  <button class="btn btn-outline-secondary" type="button" data-toggle-password="password" aria-label="Toggle password visibility">
+                    <i class="bi bi-eye"></i>
+                  </button>
+                </div>
+              </div>
+
+              <button type="submit" class="btn btn-navy w-100 py-2">
+                <i class="bi bi-box-arrow-in-right me-2"></i>Sign In as Admin
+              </button>
+            </form>
+
+            <hr class="my-4">
+            <p class="text-center small text-muted mb-0">
+              <a href="{{ url_for('student_login') }}" class="text-decoration-none">
+                <i class="bi bi-arrow-left me-1"></i>Back to Student Login
+              </a>
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

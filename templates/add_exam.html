@@ -1,0 +1,69 @@
+{% extends "admin_layout.html" %}
+{% block title %}{{ 'Edit Examination' if mode == 'edit' else 'Add New Examination' }} — ARPIT SECURE EXAM{% endblock %}
+
+{% block admin_content %}
+<div class="mb-4">
+  <a href="{{ url_for('manage_exams') }}" class="text-decoration-none small fw-semibold">
+    <i class="bi bi-arrow-left me-1"></i>Back to Manage Examinations
+  </a>
+  <h3 class="fw-bold mt-2 mb-1" style="color: var(--navy-900);">
+    {{ 'Edit Examination' if mode == 'edit' else 'Create New Examination' }}
+  </h3>
+  <p class="text-muted mb-0">Configure exam details, duration, maximum marks, passing threshold, and availability.</p>
+</div>
+
+<div class="row">
+  <div class="col-lg-8">
+    <div class="card-clean p-4 p-md-5">
+      <form method="POST" action="{{ url_for('edit_exam', exam_id=exam.id) if mode == 'edit' else url_for('add_exam') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+        <div class="mb-3">
+          <label for="title" class="form-label">Examination Title</label>
+          <input type="text" class="form-control" id="title" name="title"
+                 value="{{ exam.get('title', '') }}" placeholder="e.g. Software Engineering Mid-Sem" required>
+        </div>
+
+        <div class="mb-3">
+          <label for="description" class="form-label">Description &amp; Topics Covered</label>
+          <textarea class="form-control" id="description" name="description" rows="3"
+                    placeholder="Briefly describe the syllabus and instructions for students..." required>{{ exam.get('description', '') }}</textarea>
+        </div>
+
+        <div class="row g-3 mb-3">
+          <div class="col-md-4">
+            <label for="duration" class="form-label">Duration (Minutes)</label>
+            <input type="number" class="form-control" id="duration" name="duration"
+                   min="1" max="300" value="{{ exam.get('duration', 15) }}" required>
+          </div>
+          <div class="col-md-4">
+            <label for="total_marks" class="form-label">Maximum Marks</label>
+            <input type="number" class="form-control" id="total_marks" name="total_marks"
+                   min="1" max="1000" value="{{ exam.get('total_marks', 10) }}" required>
+          </div>
+          <div class="col-md-4">
+            <label for="pass_percentage" class="form-label">Pass Percentage (%)</label>
+            <input type="number" step="0.5" class="form-control" id="pass_percentage" name="pass_percentage"
+                   min="0" max="100" value="{{ exam.get('pass_percentage', 40) }}" required>
+          </div>
+        </div>
+
+        <div class="mb-4">
+          <label for="status" class="form-label">Availability Status</label>
+          <select class="form-select" id="status" name="status">
+            <option value="active" {% if exam.get('status') == 'active' %}selected{% endif %}>Active (Visible to Students)</option>
+            <option value="inactive" {% if exam.get('status') == 'inactive' %}selected{% endif %}>Inactive (Draft / Hidden)</option>
+          </select>
+        </div>
+
+        <div class="d-flex gap-2 flex-wrap">
+          <button type="submit" class="btn btn-navy px-4">
+            <i class="bi bi-check-lg me-1"></i>{{ 'Save Changes' if mode == 'edit' else 'Create & Add Questions' }}
+          </button>
+          <a href="{{ url_for('manage_exams') }}" class="btn btn-outline-secondary px-4">Cancel</a>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

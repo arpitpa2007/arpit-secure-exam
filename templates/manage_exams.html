@@ -1,0 +1,108 @@
+{% extends "admin_layout.html" %}
+{% block title %}Manage Examinations — ARPIT SECURE EXAM{% endblock %}
+
+{% block admin_content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+  <div>
+    <h3 class="fw-bold mb-1" style="color: var(--navy-900);">Manage Examinations</h3>
+    <p class="text-muted mb-0">Create, edit, publish, manage questions, or delete examinations.</p>
+  </div>
+  <a href="{{ url_for('add_exam') }}" class="btn btn-sky px-4">
+    <i class="bi bi-plus-circle me-1"></i>Add New Examination
+  </a>
+</div>
+
+<div class="card-clean overflow-hidden">
+  <div class="table-responsive">
+    <table class="table table-clean align-middle">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Examination Title</th>
+          <th>Duration</th>
+          <th>Marks</th>
+          <th>Questions</th>
+          <th>Attempts</th>
+          <th>Status</th>
+          <th class="text-end">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for exam in exams %}
+          <tr>
+            <td class="text-muted fw-semibold">{{ loop.index }}</td>
+            <td>
+              <div class="fw-bold" style="color: var(--navy-900);">{{ exam.title }}</div>
+              <small class="text-muted d-block text-truncate" style="max-width: 280px;">{{ exam.description }}</small>
+            </td>
+            <td><span class="badge badge-soft-info">{{ exam.duration }} min</span></td>
+            <td>
+              <strong>{{ exam.total_marks }}</strong>
+              {% if exam.question_count > 0 and exam.question_marks_sum != exam.total_marks %}
+                <small class="d-block text-warning" title="Sum of individual question marks">Qs sum: {{ exam.question_marks_sum }}</small>
+              {% endif %}
+            </td>
+            <td><span class="badge badge-soft-navy">{{ exam.question_count }}</span></td>
+            <td>{{ exam.attempt_count }}</td>
+            <td>
+              {% if exam.status == 'active' %}
+                <span class="badge badge-soft-success"><i class="bi bi-check-circle me-1"></i>Active</span>
+              {% else %}
+                <span class="badge badge-soft-warning"><i class="bi bi-pause-circle me-1"></i>Inactive</span>
+              {% endif %}
+            </td>
+            <td class="text-end text-nowrap">
+              <a href="{{ url_for('manage_questions', exam_id=exam.id) }}" class="btn btn-sm btn-outline-navy me-1" title="Manage Questions">
+                <i class="bi bi-list-check me-1"></i>Questions
+              </a>
+              <a href="{{ url_for('edit_exam', exam_id=exam.id) }}" class="btn btn-sm btn-outline-primary me-1" title="Edit Exam">
+                <i class="bi bi-pencil"></i>
+              </a>
+              <button type="button" class="btn btn-sm btn-outline-danger" title="Delete Exam"
+                      data-bs-toggle="modal" data-bs-target="#deleteExamModal{{ exam.id }}">
+                <i class="bi bi-trash"></i>
+              </button>
+
+              <!-- Delete Confirmation Modal -->
+              <div class="modal fade" id="deleteExamModal{{ exam.id }}" tabindex="-1" aria-hidden="true">
+                <div class="modal-dialog modal-dialog-centered">
+                  <div class="modal-content text-start border-0 shadow">
+                    <div class="modal-header bg-danger text-white">
+                      <h5 class="modal-title"><i class="bi bi-exclamation-triangle me-2"></i>Confirm Deletion</h5>
+                      <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body">
+                      <p class="mb-2">Are you sure you want to permanently delete the examination:</p>
+                      <p class="fw-bold mb-2">{{ exam.title }}</p>
+                      <p class="small text-danger mb-0">
+                        This will also delete all <strong>{{ exam.question_count }}</strong> questions and
+                        <strong>{{ exam.attempt_count }}</strong> student attempt(s) linked to this exam.
+                      </p>
+                    </div>
+                    <div class="modal-footer">
+                      <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                      <form method="POST" action="{{ url_for('delete_exam', exam_id=exam.id) }}" class="d-inline">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <button type="submit" class="btn btn-danger">
+                          <i class="bi bi-trash me-1"></i>Delete Examination
+                        </button>
+                      </form>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </td>
+          </tr>
+        {% else %}
+          <tr>
+            <td colspan="8" class="text-center py-5 text-muted">
+              <i class="bi bi-journal-x fs-1 d-block mb-2 opacity-50"></i>
+              No examinations found. Click <strong>Add New Examination</strong> to create your first test.
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

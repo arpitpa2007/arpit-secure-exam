@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block title %}Student Registration — ARPIT SECURE EXAM{% endblock %}
+
+{% block content %}
+<div class="auth-wrapper">
+  <div class="container">
+    <div class="row justify-content-center">
+      <div class="col-md-7 col-lg-5">
+        <div class="auth-card">
+          <div class="auth-header-navy">
+            <img src="{{ url_for('static', filename='images/logo.svg') }}" width="52" height="52" class="mb-2" alt="ARPIT SECURE EXAM Logo">
+            <h4 class="fw-bold mb-1">Student Registration</h4>
+            <p class="small mb-0 text-white-50">Create your account to attempt online examinations</p>
+          </div>
+          <div class="p-4 p-md-5">
+            <form method="POST" action="{{ url_for('student_register') }}" novalidate>
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+              <div class="mb-3">
+                <label for="name" class="form-label">Full Name</label>
+                <div class="input-group">
+                  <span class="input-group-text bg-light"><i class="bi bi-person"></i></span>
+                  <input type="text" class="form-control" id="name" name="name"
+                         value="{{ form_data.get('name', '') }}" placeholder="e.g. Rahul Sharma" required>
+                </div>
+              </div>
+
+              <div class="mb-3">
+                <label for="email" class="form-label">Email Address</label>
+                <div class="input-group">
+                  <span class="input-group-text bg-light"><i class="bi bi-envelope"></i></span>
+                  <input type="email" class="form-control" id="email" name="email"
+                         value="{{ form_data.get('email', '') }}" placeholder="student@college.edu" required>
+                </div>
+              </div>
+
+              <div class="mb-3">
+                <label for="password" class="form-label">Password</label>
+                <div class="input-group">
+                  <span class="input-group-text bg-light"><i class="bi bi-lock"></i></span>
+                  <input type="password" class="form-control" id="password" name="password"
+                         placeholder="Minimum 6 characters" minlength="6" required>
+                  <button class="btn btn-outline-secondary" type="button" data-toggle-password="password" aria-label="Toggle password visibility">
+                    <i class="bi bi-eye"></i>
+                  </button>
+                </div>
+              </div>
+
+              <div class="mb-4">
+                <label for="confirm_password" class="form-label">Confirm Password</label>
+                <div class="input-group">
+                  <span class="input-group-text bg-light"><i class="bi bi-lock-fill"></i></span>
+                  <input type="password" class="form-control" id="confirm_password" name="confirm_password"
+                         placeholder="Re-enter password" minlength="6" required>
+                </div>
+              </div>
+
+              <button type="submit" class="btn btn-navy w-100 py-2">
+                <i class="bi bi-person-plus me-2"></i>Register Account
+              </button>
+            </form>
+
+            <hr class="my-4">
+            <p class="text-center small text-muted mb-0">
+              Already registered?
+              <a href="{{ url_for('student_login') }}" class="fw-semibold text-decoration-none">Login here</a>
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

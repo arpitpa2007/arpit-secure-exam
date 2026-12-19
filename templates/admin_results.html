@@ -1,0 +1,124 @@
+{% extends "admin_layout.html" %}
+{% block title %}All Examination Results — ARPIT SECURE EXAM{% endblock %}
+
+{% block admin_content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+  <div>
+    <h3 class="fw-bold mb-1" style="color: var(--navy-900);">Student Examination Results</h3>
+    <p class="text-muted mb-0">Inspect performance across all students and filter by examination.</p>
+  </div>
+
+  <form method="GET" action="{{ url_for('admin_results') }}" class="d-flex gap-2 align-items-center">
+    <select name="exam_id" class="form-select form-select-sm" style="min-width: 220px;" onchange="this.form.submit()">
+      <option value="">All Examinations</option>
+      {% for exam in exams %}
+        <option value="{{ exam.id }}" {% if selected_exam_id == exam.id %}selected{% endif %}>{{ exam.title }}</option>
+      {% endfor %}
+    </select>
+    {% if selected_exam_id %}
+      <a href="{{ url_for('admin_results') }}" class="btn btn-sm btn-outline-secondary">Reset</a>
+    {% endif %}
+  </form>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-sm-4">
+    <div class="stat-card">
+      <div>
+        <div class="stat-label">Total Records</div>
+        <div class="stat-value">{{ results | length }}</div>
+      </div>
+      <div class="stat-icon badge-soft-navy"><i class="bi bi-list-ul"></i></div>
+    </div>
+  </div>
+  <div class="col-sm-4">
+    <div class="stat-card">
+      <div>
+        <div class="stat-label">Passed</div>
+        <div class="stat-value text-success">{{ pass_count }}</div>
+      </div>
+      <div class="stat-icon badge-soft-success"><i class="bi bi-check-circle-fill"></i></div>
+    </div>
+  </div>
+  <div class="col-sm-4">
+    <div class="stat-card">
+      <div>
+        <div class="stat-label">Did Not Pass / Pending</div>
+        <div class="stat-value">{{ (results | length) - pass_count }}</div>
+      </div>
+      <div class="stat-icon badge-soft-warning"><i class="bi bi-hourglass-split"></i></div>
+    </div>
+  </div>
+</div>
+
+<div class="card-clean overflow-hidden">
+  <div class="table-responsive">
+    <table class="table table-clean align-middle">
+      <thead>
+        <tr>
+          <th>Student</th>
+          <th>Examination</th>
+          <th>Score</th>
+          <th>Percentage</th>
+          <th>Attempt Status</th>
+          <th>Result</th>
+          <th>Submitted At</th>
+          <th class="text-end">Details</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for r in results %}
+          <tr>
+            <td>
+              <div class="fw-semibold">{{ r.student_name }}</div>
+              <small class="text-muted">{{ r.student_email }}</small>
+            </td>
+            <td class="fw-semibold">{{ r.exam_title }}</td>
+            <td class="fw-bold">
+              {% if r.status == 'in_progress' %}
+                —
+              {% else %}
+                {{ r.score | int if r.score == r.score | int else r.score }} / {{ r.max_marks }}
+              {% endif %}
+            </td>
+            <td>
+              {% if r.status == 'in_progress' %}—{% else %}{{ r.percentage }}%{% endif %}
+            </td>
+            <td>
+              {% if r.status == 'submitted' %}
+                <span class="badge badge-soft-success">Submitted</span>
+              {% elif r.status == 'expired' %}
+                <span class="badge badge-soft-warning">Auto-Submitted</span>
+              {% else %}
+                <span class="badge badge-soft-info">In Progress</span>
+              {% endif %}
+            </td>
+            <td>
+              {% if r.status == 'in_progress' %}
+                <span class="badge badge-soft-navy">Pending</span>
+              {% elif r.passed %}
+                <span class="badge badge-soft-success">PASS</span>
+              {% else %}
+                <span class="badge badge-soft-danger">FAIL</span>
+              {% endif %}
+            </td>
+            <td class="small text-muted">{{ r.end_time | format_dt }}</td>
+            <td class="text-end">
+              <a href="{{ url_for('view_result', attempt_id=r.id) }}" class="btn btn-sm btn-outline-navy">
+                View
+              </a>
+            </td>
+          </tr>
+        {% else %}
+          <tr>
+            <td colspan="8" class="text-center py-5 text-muted">
+              <i class="bi bi-clipboard-x fs-1 d-block mb-2 opacity-50"></i>
+              No examination results found.
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

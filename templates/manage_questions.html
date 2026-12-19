@@ -1,0 +1,212 @@
+{% extends "admin_layout.html" %}
+{% block title %}Manage Questions — {{ exam.title }}{% endblock %}
+
+{% block admin_content %}
+<div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+  <div>
+    <a href="{{ url_for('manage_exams') }}" class="text-decoration-none small fw-semibold">
+      <i class="bi bi-arrow-left me-1"></i>Back to Examinations
+    </a>
+    <h3 class="fw-bold mt-2 mb-1" style="color: var(--navy-900);">{{ exam.title }}</h3>
+    <div class="d-flex flex-wrap gap-2">
+      <span class="badge badge-soft-info">{{ exam.duration }} Minutes</span>
+      <span class="badge badge-soft-navy">{{ questions | length }} Questions</span>
+      <span class="badge {% if marks_sum == exam.total_marks %}badge-soft-success{% else %}badge-soft-warning{% endif %}">
+        Question Marks Sum: {{ marks_sum }} / Configured: {{ exam.total_marks }}
+      </span>
+      <span class="badge {% if exam.status == 'active' %}badge-soft-success{% else %}badge-soft-warning{% endif %}">
+        {{ exam.status | title }}
+      </span>
+    </div>
+  </div>
+  <a href="{{ url_for('edit_exam', exam_id=exam.id) }}" class="btn btn-outline-navy">
+    <i class="bi bi-pencil me-1"></i>Edit Exam Settings
+  </a>
+</div>
+
+<div class="row g-4">
+  <!-- Add New Question Form -->
+  <div class="col-lg-5">
+    <div class="card-clean p-4">
+      <h5 class="fw-bold mb-3" style="color: var(--navy-900);">
+        <i class="bi bi-plus-circle me-2 text-primary"></i>Add MCQ Question
+      </h5>
+      <form method="POST" action="{{ url_for('manage_questions', exam_id=exam.id) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+        <div class="mb-3">
+          <label for="question_text" class="form-label">Question Text</label>
+          <textarea class="form-control" id="question_text" name="question_text" rows="3"
+                    placeholder="Enter the multiple-choice question..." required></textarea>
+        </div>
+
+        <div class="mb-2">
+          <label for="option_a" class="form-label">Option A</label>
+          <input type="text" class="form-control" id="option_a" name="option_a" required>
+        </div>
+        <div class="mb-2">
+          <label for="option_b" class="form-label">Option B</label>
+          <input type="text" class="form-control" id="option_b" name="option_b" required>
+        </div>
+        <div class="mb-2">
+          <label for="option_c" class="form-label">Option C</label>
+          <input type="text" class="form-control" id="option_c" name="option_c" required>
+        </div>
+        <div class="mb-3">
+          <label for="option_d" class="form-label">Option D</label>
+          <input type="text" class="form-control" id="option_d" name="option_d" required>
+        </div>
+
+        <div class="row g-3 mb-4">
+          <div class="col-7">
+            <label for="correct_answer" class="form-label">Correct Option</label>
+            <select class="form-select" id="correct_answer" name="correct_answer" required>
+              <option value="">Select correct answer...</option>
+              <option value="A">Option A</option>
+              <option value="B">Option B</option>
+              <option value="C">Option C</option>
+              <option value="D">Option D</option>
+            </select>
+          </div>
+          <div class="col-5">
+            <label for="marks" class="form-label">Marks</label>
+            <input type="number" class="form-control" id="marks" name="marks" value="1" min="1" max="100" required>
+          </div>
+        </div>
+
+        <button type="submit" class="btn btn-sky w-100">
+          <i class="bi bi-plus-lg me-1"></i>Add Question to Exam
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Question List -->
+  <div class="col-lg-7">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <h5 class="fw-bold mb-0" style="color: var(--navy-900);">Question Bank ({{ questions | length }})</h5>
+    </div>
+
+    {% for q in questions %}
+      <div class="card-clean p-4 mb-3">
+        <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+          <div class="fw-bold" style="color: var(--navy-900);">
+            <span class="badge badge-soft-navy me-2">Q{{ loop.index }}</span>
+            {{ q.question_text }}
+          </div>
+          <span class="badge badge-soft-info text-nowrap">{{ q.marks }} mark{{ 's' if q.marks > 1 else '' }}</span>
+        </div>
+
+        <div class="row g-2 small mt-2 mb-3">
+          {% for key, val in [('A', q.option_a), ('B', q.option_b), ('C', q.option_c), ('D', q.option_d)] %}
+            <div class="col-sm-6">
+              <div class="p-2 rounded border {% if q.correct_answer == key %}border-success bg-success bg-opacity-10 fw-semibold{% else %}bg-light{% endif %}">
+                <strong>{{ key }}.</strong> {{ val }}
+                {% if q.correct_answer == key %}
+                  <i class="bi bi-check-circle-fill text-success float-end"></i>
+                {% endif %}
+              </div>
+            </div>
+          {% endfor %}
+        </div>
+
+        <div class="d-flex justify-content-end gap-2">
+          <button type="button" class="btn btn-sm btn-outline-primary"
+                  data-bs-toggle="modal" data-bs-target="#editQuestionModal{{ q.id }}">
+            <i class="bi bi-pencil me-1"></i>Edit
+          </button>
+          <button type="button" class="btn btn-sm btn-outline-danger"
+                  data-bs-toggle="modal" data-bs-target="#deleteQuestionModal{{ q.id }}">
+            <i class="bi bi-trash me-1"></i>Delete
+          </button>
+        </div>
+      </div>
+
+      <!-- Edit Question Modal -->
+      <div class="modal fade" id="editQuestionModal{{ q.id }}" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-lg modal-dialog-centered">
+          <div class="modal-content border-0 shadow">
+            <form method="POST" action="{{ url_for('edit_question', question_id=q.id) }}">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <div class="modal-header" style="background: var(--navy-900); color: #fff;">
+                <h5 class="modal-title"><i class="bi bi-pencil-square me-2"></i>Edit Question #{{ loop.index }}</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+              </div>
+              <div class="modal-body">
+                <div class="mb-3">
+                  <label class="form-label">Question Text</label>
+                  <textarea class="form-control" name="question_text" rows="2" required>{{ q.question_text }}</textarea>
+                </div>
+                <div class="row g-2 mb-3">
+                  <div class="col-md-6">
+                    <label class="form-label">Option A</label>
+                    <input type="text" class="form-control" name="option_a" value="{{ q.option_a }}" required>
+                  </div>
+                  <div class="col-md-6">
+                    <label class="form-label">Option B</label>
+                    <input type="text" class="form-control" name="option_b" value="{{ q.option_b }}" required>
+                  </div>
+                  <div class="col-md-6">
+                    <label class="form-label">Option C</label>
+                    <input type="text" class="form-control" name="option_c" value="{{ q.option_c }}" required>
+                  </div>
+                  <div class="col-md-6">
+                    <label class="form-label">Option D</label>
+                    <input type="text" class="form-control" name="option_d" value="{{ q.option_d }}" required>
+                  </div>
+                </div>
+                <div class="row g-2">
+                  <div class="col-md-6">
+                    <label class="form-label">Correct Answer</label>
+                    <select class="form-select" name="correct_answer" required>
+                      {% for opt in ['A', 'B', 'C', 'D'] %}
+                        <option value="{{ opt }}" {% if q.correct_answer == opt %}selected{% endif %}>Option {{ opt }}</option>
+                      {% endfor %}
+                    </select>
+                  </div>
+                  <div class="col-md-6">
+                    <label class="form-label">Marks</label>
+                    <input type="number" class="form-control" name="marks" value="{{ q.marks }}" min="1" max="100" required>
+                  </div>
+                </div>
+              </div>
+              <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="submit" class="btn btn-navy">Save Question</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+
+      <!-- Delete Question Modal -->
+      <div class="modal fade" id="deleteQuestionModal{{ q.id }}" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+          <div class="modal-content border-0 shadow">
+            <div class="modal-header bg-danger text-white">
+              <h5 class="modal-title"><i class="bi bi-trash me-2"></i>Delete Question</h5>
+              <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+              <p class="mb-2">Are you sure you want to delete Question #{{ loop.index }}?</p>
+              <p class="small text-muted mb-0">{{ q.question_text }}</p>
+            </div>
+            <div class="modal-footer">
+              <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+              <form method="POST" action="{{ url_for('delete_question', question_id=q.id) }}" class="d-inline">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" class="btn btn-danger">Confirm Delete</button>
+              </form>
+            </div>
+          </div>
+        </div>
+      </div>
+    {% else %}
+      <div class="card-clean p-5 text-center text-muted">
+        <i class="bi bi-patch-question fs-1 d-block mb-2 opacity-50"></i>
+        No questions added yet. Use the form on the left to add MCQ questions.
+      </div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}
