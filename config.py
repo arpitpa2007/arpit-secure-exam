@@ -44,5 +44,5 @@ class Config:
     SUBMIT_GRACE_SECONDS = 5
     # Default admin credentials (used only on initial empty DB seed)
     DEFAULT_ADMIN_NAME = "System Administrator"
-    DEFAULT_ADMIN_EMAIL = os.environ.get("DEFAULT_ADMIN_EMAIL") or "admin@examportal.edu"
+    DEFAULT_ADMIN_EMAIL = os.environ.get("DEFAULT_ADMIN_EMAIL") or "arpitpa2007@gmail.com"
     DEFAULT_ADMIN_PASSWORD = os.environ.get("DEFAULT_ADMIN_PASSWORD") or "Admin@123"
